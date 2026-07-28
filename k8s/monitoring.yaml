@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: platform-operations-api
+  labels:
+    app.kubernetes.io/name: platform-operations-api
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: platform-operations-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform-operations-api
+  labels:
+    app.kubernetes.io/name: platform-operations-api
+spec:
+  groups:
+    - name: platform-operations-api
+      rules:
+        - alert: PlatformApiNotReady
+          expr: kube_deployment_status_replicas_available{deployment="platform-operations-api"} < 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Platform Operations API has no available replicas
+            runbook_url: https://example.internal/runbooks/platform-operations-api

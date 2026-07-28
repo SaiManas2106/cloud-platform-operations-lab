@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-operations-config
+  labels:
+    app.kubernetes.io/name: platform-operations-api
+data:
+  PLATFORM_READY: "true"
+  SERVICE_VERSION: "0.1.0"
